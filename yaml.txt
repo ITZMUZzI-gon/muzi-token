@@ -1,0 +1,28 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Theos
+        run: |
+          git clone --recursive https://github.com/theos/theos.git $HOME/theos
+          curl -sL https://github.com/theos/sdks/archive/master.tar.gz | tar xz
+          mkdir -p $HOME/theos/sdks && mv sdks-master/* $HOME/theos/sdks/
+          brew install ldid
+      - name: Dobby
+        run: |
+          git clone --depth 1 https://github.com/jmpews/Dobby
+          mkdir -p vendor/dobby
+          cp -r Dobby/include vendor/dobby/
+          cmake -S Dobby -B dobby-build -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_ARCHITECTURES="arm64;arm64e" -DCMAKE_BUILD_TYPE=Release
+          cmake --build dobby-build -j
+          cp dobby-build/libdobby.a vendor/dobby/
+      - name: Build
+        run: THEOS=$HOME/theos make ARCHS="arm64 arm64e"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MuziToken
+          path: .theos/obj/MuziToken.dylib
