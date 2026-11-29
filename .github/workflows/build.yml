@@ -7,33 +7,29 @@ on:
 
 jobs:
   build:
-    name: Build on macOS
     runs-on: macos-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: List files
-        run: ls -la
-
-      - name: Compile MuziToken.dylib
         run: |
-          xcrun --sdk iphoneos clang -arch arm64 -arch arm64e \
-          -shared -fPIC -o MuziToken.dylib MuziToken.mm \
-          -framework Foundation -framework UIKit
+          echo "Files in repo:"
+          ls -la
 
-      - name: Check file exists
+      - name: Build with Makefile
+        run: make -f MakeFile.txt
+
+      - name: Verify output
         run: |
           if [ -f "MuziToken.dylib" ]; then
-            echo "✅ Build successful!"
             ls -lh MuziToken.dylib
           else
-            echo "❌ Build failed - no .dylib file created"
+            echo "Checking build directory..."
+            find . -name "*.dylib"
             exit 1
           fi
 
-      - name: Upload Artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: MuziToken.dylib
           path: MuziToken.dylib
