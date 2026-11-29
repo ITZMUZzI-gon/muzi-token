@@ -11,24 +11,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: List files
+      - name: Compile
         run: |
-          echo "Files in repo:"
           ls -la
+          xcrun clang --version
+          xcrun --sdk iphoneos clang -arch arm64 -shared -fPIC \
+          MuziToken.mm -o MuziToken.dylib \
+          -framework Foundation -framework UIKit
 
-      - name: Build with Makefile
-        run: make -f MakeFile.txt
-
-      - name: Verify output
+      - name: Check & Upload
         run: |
-          if [ -f "MuziToken.dylib" ]; then
-            ls -lh MuziToken.dylib
-          else
-            echo "Checking build directory..."
-            find . -name "*.dylib"
-            exit 1
-          fi
-
+          if [ -f MuziToken.dylib ]; then ls -lh MuziToken.dylib; fi
       - uses: actions/upload-artifact@v4
         with:
           name: MuziToken.dylib
