@@ -19,14 +19,18 @@ jobs:
       - name: Compile MuziToken.dylib
         run: |
           xcrun --sdk iphoneos clang -arch arm64 -arch arm64e \
-          -shared -fPIC -O0 -o MuziToken.dylib MuziToken.mm \
-          -framework Foundation -framework UIKit \
-          -stdlib=libc++ -std=c++17
+          -shared -fPIC -o MuziToken.dylib MuziToken.mm \
+          -framework Foundation -framework UIKit
 
-      - name: Verify output
+      - name: Check file exists
         run: |
-          ls -la MuziToken.dylib
-          file MuziToken.dylib
+          if [ -f "MuziToken.dylib" ]; then
+            echo "✅ Build successful!"
+            ls -lh MuziToken.dylib
+          else
+            echo "❌ Build failed - no .dylib file created"
+            exit 1
+          fi
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
