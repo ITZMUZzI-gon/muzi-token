@@ -8,22 +8,30 @@ on:
 jobs:
   build:
     name: Build on macOS
-    runs-on: macos-latest
+    runs-on: macos-14
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Create Build Directory
-        run: mkdir -p build
+      - name: List files
+        run: |
+          ls -la
+          echo "--- Files present ---"
 
       - name: Compile MuziToken.dylib
         run: |
-          xcrun --sdk iphoneos clang -arch arm64 -shared -fPIC -O0 \
-          MuziToken.mm -o build/MuziToken.dylib \
-          -framework Foundation -framework UIKit
+          xcrun --sdk iphoneos clang -arch arm64 -arch arm64e \
+          -shared -fPIC -O0 -o MuziToken.dylib MuziToken.mm \
+          -framework Foundation -framework UIKit \
+          -stdlib=libc++ -std=c++17
 
-      - name: Upload Build Artifact
+      - name: Verify output
+        run: |
+          ls -la MuziToken.dylib
+          file MuziToken.dylib
+
+      - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: MuziToken.dylib
-          path: build/MuziToken.dylib
+          path: MuziToken.dylib
