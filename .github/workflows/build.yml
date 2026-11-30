@@ -1,9 +1,11 @@
-TARGET := iphone:clang:latest:16.0
-ARCHS := arm64 arm64e
+TARGET := iphone:clang:16.5:16.0
+ARCHS := arm64
 include $(THEOS)/makefiles/common.mk
+
 TWEAK_NAME = MuziToken
 MuziToken_FILES = MuziToken.mm Menu.mm
 MuziToken_CFLAGS = -fobjc-arc -Ivendor/dobby/include
-MuziToken_LDFLAGS = -Lvendor/dobby -ldobby
+MuziToken_LDFLAGS = -Lvendor/dobby -ldobby -lc++ -ldl -Wl,-undefined,dynamic_lookup
 MuziToken_FRAMEWORKS = UIKit Foundation QuartzCore
+
 include $(THEOS_MAKE_PATH)/tweak.mk
